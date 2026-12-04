@@ -12,9 +12,9 @@ namespace Movie_Management_System
 {
     public partial class Form1 : Form
     {
-        // =====================================================
+        
         //  الألوان والمقاسات
-        // =====================================================
+       
         private static readonly Color Accent = Color.FromArgb(0, 200, 240);
         private static readonly Color BgCard = Color.FromArgb(5, 12, 35);
         private static readonly Color BgSide = Color.FromArgb(6, 14, 34);
@@ -28,15 +28,15 @@ namespace Movie_Management_System
         private const int Gap = 20;
         private const int PerRow = 5;                        // عدد الأفلام بالصف
 
-        // =====================================================
+        
         //  البيانات
-        // =====================================================
+       
         private readonly List<KeyValuePair<string, List<Movie>>> allSections =
             new List<KeyValuePair<string, List<Movie>>>();
 
-        // =====================================================
+        
         //  عناصر الواجهة الجديدة
-        // =====================================================
+        
         private Panel scrollHost;           // يحتوي المحتوى ويسوي Scroll
         private Panel content;              // المحتوى الفعلي (يتوسط)
         private Button btnMenu;             // زر ☰
@@ -88,9 +88,9 @@ namespace Movie_Management_System
             base.OnFormClosed(e);
             if (!loggingOut) Application.Exit();
         }
-        // =====================================================
+        
         //  بناء منطقة العرض (الصور بالسنتر)
-        // =====================================================
+        
         private void BuildLayout()
         {
             // نخفي القسم الأصلي (نعرض كل شي ديناميكياً بدلاً منه)
@@ -120,9 +120,9 @@ namespace Movie_Management_System
         }
 
 
-        //////////////////////////////////// 
+        
         ///هذا الهيدر او بدايه الموقع///
-        ////////////////////////////////////  
+        
         private Panel hero; // بدل PictureBox يعطي تحكم أفضل بالشفافية والـ Controls
 
         private void BuildHero()
@@ -219,11 +219,11 @@ namespace Movie_Management_System
             LayoutFooter();
         }
 
-        // =====================================================
+        
         //  زر الثلاث شرطات ☰ (يمين الهيدر)
         //  + إخفاء أزرار الهيدر القديمة (All Movies / Watchlist / Login / Sign Up)
         //  + اللوقو يرجّع للصفحة الرئيسية
-        // =====================================================
+       
         private void BuildMenuButton()
         {
             btnMenu = new Button();
@@ -273,9 +273,9 @@ namespace Movie_Management_System
             btnMenu.BringToFront();
         }
 
-        // =====================================================
+        
         //  <<< جديد: صندوق البحث (جنب ☰)
-        // =====================================================
+        
         private void BuildSearchBox()
         {
             searchBox = new Panel();
@@ -331,7 +331,7 @@ namespace Movie_Management_System
             {
                 if (e.KeyCode == Keys.Escape)
                 {
-                    txtSearch.Text = "";      // يرجّع كل الأفلام
+                    txtSearch.Text = "";      
                     e.SuppressKeyPress = true;
                 }
             };
@@ -392,10 +392,10 @@ namespace Movie_Management_System
             if (sideOpen) ToggleSidePanel();
         }
 
-        // =====================================================
+        
         //  القائمة الجانبية:
         //  Profile > Settings > Watchlist > Login > Movies
-        // =====================================================
+        
         private void BuildSidePanel()
         {
             sidePanel = new Panel();
@@ -588,9 +588,9 @@ namespace Movie_Management_System
             }
         }
 
-        // =====================================================
+        
         //  تحميل الأقسام
-        // =====================================================
+        
         private void LoadMovies()
         {
             allSections.Clear();
@@ -649,13 +649,13 @@ namespace Movie_Management_System
             Render(one, null);
         }
 
-        // =====================================================
+        
         //  بيانات الأفلام
         //  لإضافة صورة: حط الملف في مجلد Posters واكتب اسمه مع الامتداد
         //  (jpg / jpeg / png / bmp / gif). لو كتبت الاسم بدون امتداد
         //  البرنامج يدور عليه تلقائياً.
         //  لإضافة مقدمة الفيلم: حط رابط اليوتيوب بآخر السطر بعد اسم الصورة.
-        // =====================================================
+        
         private static Movie CreateMovie(string title, string year, string story, string cast, string poster, string trailer = "")
         {
             return new Movie
@@ -718,9 +718,9 @@ namespace Movie_Management_System
             };
         }
 
-        // =====================================================
+        
         //  العرض: كل تصنيف عنوان + شبكة بطاقات بالسنتر
-        // =====================================================
+        
         private void Render(List<KeyValuePair<string, List<Movie>>> sections, string emptyText)
         {
             scrollHost.SuspendLayout();
@@ -830,9 +830,9 @@ namespace Movie_Management_System
             }
         }
 
-        // =====================================================
+        
         //  بطاقة الفيلم (صورة + اسم + Hover)
-        // =====================================================
+        
         private Panel MakeCard(Movie m, int x, int y)
         {
             Panel card = new Panel();
@@ -957,9 +957,9 @@ namespace Movie_Management_System
             return bmp;
         }
 
-        // =====================================================
+        
         //  الأحداث
-        // =====================================================
+        
         private void Poster_Click(object sender, EventArgs e)
         {
             Control c = (Control)sender;
@@ -1014,9 +1014,9 @@ namespace Movie_Management_System
             ShowAll();
         }
 
-        // =====================================================
+        
         //  <<< معدّل: الفوتر الجديد (أعمدة بالسنتر بنفس عرض الأفلام)
-        // =====================================================
+        
         private Label FooterLabel(string text, float size, Color color, bool bold, bool link)
         {
             Label l = new Label();

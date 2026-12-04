@@ -45,7 +45,7 @@ namespace Movie_Management_System
                 SqlCommand cmd = new SqlCommand(
                     "SELECT Id , Name FROM Users WHERE Email=@e AND Password=@p", con);
                 cmd.Parameters.AddWithValue("@e", textBox1.Text);
-                cmd.Parameters.AddWithValue("@p", textBox2.Text);
+                cmd.Parameters.AddWithValue("@p", Hash(textBox2.Text));
                 using (SqlDataReader dr = cmd.ExecuteReader())
                 {
                     if (dr.Read())

@@ -53,7 +53,7 @@ namespace Movie_Management_System
                     "INSERT INTO Users (Name, Email, Password) VALUES (@n, @e, @p)", con);
                 cmd.Parameters.AddWithValue("@n", textFullName.Text);
                 cmd.Parameters.AddWithValue("@e", textEmail.Text);
-                cmd.Parameters.AddWithValue("@p", textPassword.Text);
+                cmd.Parameters.AddWithValue("@p", Login.Hash(textPassword.Text));
                 cmd.ExecuteNonQuery();
             }
 
