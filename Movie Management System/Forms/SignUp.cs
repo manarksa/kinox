@@ -1,13 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Data.SqlClient;
+using System.Windows.Forms;
 
 namespace Movie_Management_System
 {
@@ -16,19 +9,18 @@ namespace Movie_Management_System
         public SignUp()
         {
             InitializeComponent();
+            this.WindowState = FormWindowState.Maximized;
         }
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             this.Close();
-
         }
 
         private void btnSignUp_Click(object sender, EventArgs e)
         {
-
             if (textFullName.Text == "" || textEmail.Text == "" || textPassword.Text == "")
-            {
+            {
                 MessageBox.Show("Please fill in all fields");
                 return;
             }
@@ -50,10 +42,10 @@ namespace Movie_Management_System
                     return;
                 }
                 SqlCommand cmd = new SqlCommand(
-                  "INSERT INTO Users (Name, Email, Password) VALUES (@n, @e, @p)", con);
+                    "INSERT INTO Users (Name, Email, Password) VALUES (@n, @e, @p)", con);
                 cmd.Parameters.AddWithValue("@n", textFullName.Text);
                 cmd.Parameters.AddWithValue("@e", textEmail.Text);
-                cmd.Parameters.AddWithValue("@p", textPassword.Text);
+                cmd.Parameters.AddWithValue("@p", Login.Hash(textPassword.Text));
                 cmd.ExecuteNonQuery();
             }
 
@@ -63,7 +55,6 @@ namespace Movie_Management_System
 
         private void SignUp_Load(object sender, EventArgs e)
         {
-
         }
     }
 }

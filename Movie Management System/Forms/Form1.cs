@@ -1,20 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.IO;
 using System.Windows.Forms;
 using static Movie_Management_System.Login;
-using System.Data.SqlClient;
 
 namespace Movie_Management_System
 {
     public partial class Form1 : Form
     {
-        
-        //  الألوان والمقاسات
-       
         private static readonly Color Accent = Color.FromArgb(0, 200, 240);
         private static readonly Color BgCard = Color.FromArgb(5, 12, 35);
         private static readonly Color BgSide = Color.FromArgb(6, 14, 34);
@@ -22,59 +19,54 @@ namespace Movie_Management_System
 
         private const int PosterW = 180;
         private const int PosterH = 260;
-        private const int CardPad = 3;                       // سماكة الإطار عند Hover
+        private const int CardPad = 3;
         private const int CardW = PosterW + CardPad * 2;
         private const int CardH = PosterH + 40 + CardPad * 2;
         private const int Gap = 20;
-        private const int PerRow = 5;                        // عدد الأفلام بالصف
+        private const int PerRow = 5;
 
-        
-        //  البيانات
-       
         private readonly List<KeyValuePair<string, List<Movie>>> allSections =
             new List<KeyValuePair<string, List<Movie>>>();
 
-        
-        //  عناصر الواجهة الجديدة
-        
-        private Panel scrollHost;           // يحتوي المحتوى ويسوي Scroll
-        private Panel content;              // المحتوى الفعلي (يتوسط)
-        private Button btnMenu;             // زر ☰
-        private Panel sidePanel;            // القائمة الجانبية
+        private Panel scrollHost;
+        private Panel content;
+        private Button btnMenu;
+        private Panel sidePanel;
         private FlowLayoutPanel flowMenu;
-        private FlowLayoutPanel catPanel;   // التصنيفات (تظهر عند الضغط على Movies)
+        private FlowLayoutPanel catPanel;
         private Timer slideTimer;
         private bool sideOpen = false;
         private bool loggingOut = false;
         private const int SideWidth = 270;
-        Panel panelFooter;
-        Label lblAbout;
-        Label lblContact;
-        Label lblPrivacy;
-        Label lblCopy;
+        private Panel panelFooter;
+        private Label lblAbout;
+        private Label lblContact;
+        private Label lblPrivacy;
+        private Label lblCopy;
 
-        // <<< جديد: عناصر الفوتر الإضافية
         private Label lblBrand, lblBrandDesc, lblLinksTitle, lblContactTitle, lblMail;
         private Panel footerDivider;
 
-        // <<< جديد: عناصر البحث
         private Panel searchBox;
         private TextBox txtSearch;
         private bool searchHintOn = true;
         private bool searchSuppress = false;
         private const string SearchHint = "Search movies, actors, year...";
 
+        private Panel hero;
+
         public Form1()
         {
             InitializeComponent();
+            this.WindowState = FormWindowState.Maximized;
 
             Directory.CreateDirectory(PostersFolder);
 
             BuildLayout();
             BuildHero();
             MakeFooter();
-            BuildMenuButton();      // يخفي أزرار الهيدر القديمة ويربط اللوقو بالرئيسية
-            BuildSearchBox();       // <<< جديد: صندوق البحث (لازم بعد BuildMenuButton)
+            BuildMenuButton();
+            BuildSearchBox();
             BuildSidePanel();
             LoadMovies();
         }
@@ -83,17 +75,15 @@ namespace Movie_Management_System
         {
             get { return Path.Combine(Application.StartupPath, "Posters"); }
         }
+
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
             if (!loggingOut) Application.Exit();
         }
-        
-        //  بناء منطقة العرض (الصور بالسنتر)
-        
+
         private void BuildLayout()
         {
-            // نخفي القسم الأصلي (نعرض كل شي ديناميكياً بدلاً منه)
             flowAction.Visible = false;
             lblAction.Visible = false;
 
@@ -101,7 +91,7 @@ namespace Movie_Management_System
             scrollHost.Dock = DockStyle.Fill;
             scrollHost.AutoScroll = true;
             scrollHost.BackColor = panelBody.BackColor;
-            scrollHost.MouseEnter += (s, e) => scrollHost.Focus();   // عشان عجلة الماوس تشتغل
+            scrollHost.MouseEnter += (s, e) => scrollHost.Focus();
 
             content = new Panel();
             content.BackColor = panelBody.BackColor;
@@ -118,12 +108,6 @@ namespace Movie_Management_System
                     hero.Width = scrollHost.ClientSize.Width;
             };
         }
-
-
-        
-        ///هذا الهيدر او بدايه الموقع///
-        
-        private Panel hero; // بدل PictureBox يعطي تحكم أفضل بالشفافية والـ Controls
 
         private void BuildHero()
         {
@@ -143,7 +127,6 @@ namespace Movie_Management_System
                 }
             }
 
-            // طبقة شفافة داكنة فوق الصورة لزيادة وضوح النص (غيّر 140 حسب درجة الشفافية المطلوبة من 0 إلى 255)
             Panel overlay = new Panel();
             overlay.Location = new Point(0, 0);
             overlay.Size = hero.Size;
@@ -210,7 +193,6 @@ namespace Movie_Management_System
             content.Top = hero.Height;
         }
 
-        // <<< معدّل: صار يستدعي LayoutFooter بدل تعديل عرض الفوتر فقط
         private void CenterContent()
         {
             int left = (scrollHost.ClientSize.Width - content.Width) / 2;
@@ -219,11 +201,6 @@ namespace Movie_Management_System
             LayoutFooter();
         }
 
-        
-        //  زر الثلاث شرطات ☰ (يمين الهيدر)
-        //  + إخفاء أزرار الهيدر القديمة (All Movies / Watchlist / Login / Sign Up)
-        //  + اللوقو يرجّع للصفحة الرئيسية
-       
         private void BuildMenuButton()
         {
             btnMenu = new Button();
@@ -242,14 +219,12 @@ namespace Movie_Management_System
                                          (panelHeader.Height - btnMenu.Height) / 2);
             btnMenu.Click += (s, e) => ToggleSidePanel();
 
-            // نخفي كل الأزرار القديمة بالهيدر (ما نحذفها عشان الـ Designer مربوط فيها)
             foreach (Control c in panelHeader.Controls)
             {
                 if (c is Button)
                     c.Visible = false;
             }
 
-            // اللوقو: أي PictureBox داخل الهيدر يوديك للرئيسية
             foreach (Control c in panelHeader.Controls)
             {
                 PictureBox logo = c as PictureBox;
@@ -259,6 +234,7 @@ namespace Movie_Management_System
                     logo.Click += (s, e) => GoHome();
                 }
             }
+
             Label lblUser = new Label();
             lblUser.Text = Session.UserName == "" ? "" : "Hello, " + Session.UserName;
             lblUser.ForeColor = Color.White;
@@ -273,9 +249,6 @@ namespace Movie_Management_System
             btnMenu.BringToFront();
         }
 
-        
-        //  <<< جديد: صندوق البحث (جنب ☰)
-        
         private void BuildSearchBox()
         {
             searchBox = new Panel();
@@ -331,7 +304,7 @@ namespace Movie_Management_System
             {
                 if (e.KeyCode == Keys.Escape)
                 {
-                    txtSearch.Text = "";      
+                    txtSearch.Text = "";
                     e.SuppressKeyPress = true;
                 }
             };
@@ -381,28 +354,22 @@ namespace Movie_Management_System
             res.Add(new KeyValuePair<string, List<Movie>>("Results for \"" + text.Trim() + "\"", found));
             Render(res, "No movies match your search.");
 
-            // ينزل مباشرة للنتائج تحت الهيرو
             scrollHost.AutoScrollPosition = new Point(0, hero.Height);
         }
 
-        // يرجع للصفحة الرئيسية: كل الأفلام + يقفل القائمة لو مفتوحة
         private void GoHome()
         {
             ShowAll();
             if (sideOpen) ToggleSidePanel();
         }
 
-        
-        //  القائمة الجانبية:
-        //  Profile > Settings > Watchlist > Login > Movies
-        
         private void BuildSidePanel()
         {
             sidePanel = new Panel();
             sidePanel.Width = SideWidth;
             sidePanel.Height = ClientSize.Height;
             sidePanel.Top = 0;
-            sidePanel.Left = ClientSize.Width;          // مخفية خارج الشاشة
+            sidePanel.Left = ClientSize.Width;
             sidePanel.BackColor = BgSide;
             sidePanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             sidePanel.Paint += (s, e) =>
@@ -429,7 +396,6 @@ namespace Movie_Management_System
             flowMenu.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             sidePanel.Controls.Add(flowMenu);
 
-            // 1) الملف الشخصي
             flowMenu.Controls.Add(MakeMenuButton("Profile", 0, (s, e) =>
             {
                 ToggleSidePanel();
@@ -441,7 +407,6 @@ namespace Movie_Management_System
                 new Movie_Management_System.Forms.ProfileForm().ShowDialog();
             }));
 
-            // 2) الإعدادات
             flowMenu.Controls.Add(MakeMenuButton("Settings", 0, (s, e) =>
             {
                 ToggleSidePanel();
@@ -454,7 +419,6 @@ namespace Movie_Management_System
                 Movie_Management_System.Forms.SettingsForm sf = new Movie_Management_System.Forms.SettingsForm();
                 sf.ShowDialog();
 
-                // لو حذف حسابه: نرجّعه لصفحة Login
                 if (sf.AccountDeleted)
                 {
                     Session.UserId = 0;
@@ -465,14 +429,12 @@ namespace Movie_Management_System
                 }
             }));
 
-            // 3) Watchlist
             flowMenu.Controls.Add(MakeMenuButton("Watchlist", 0, (s, e) =>
             {
                 ToggleSidePanel();
                 btnWatchlistTab_Click(s, e);
             }));
 
-            // 4) تسجيل الدخول / الخروج (زر واحد يتغير حسب الحالة)
             bool loggedIn = Session.UserId != 0;
 
             flowMenu.Controls.Add(MakeMenuButton(loggedIn ? "Logout" : "Login", 0, (s, e) =>
@@ -481,12 +443,10 @@ namespace Movie_Management_System
 
                 if (Session.UserId == 0)
                 {
-                    // مو مسجل دخول: افتحي صفحة Login
                     btnLogin_Click(s, e);
                 }
                 else
                 {
-                    // مسجل دخول: سجّلي خروج بعد التأكيد
                     if (MessageBox.Show("Are you sure you want to log out?", "Logout",
                         MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
@@ -499,13 +459,11 @@ namespace Movie_Management_System
                 }
             }));
 
-            // 5) الأفلام (قائمة منسدلة بالتصنيفات)
             flowMenu.Controls.Add(MakeMenuButton("Movies  ▾", 0, (s, e) =>
             {
                 catPanel.Visible = !catPanel.Visible;
             }));
 
-            // لوحة التصنيفات (مخفية لين يضغط Movies)
             catPanel = new FlowLayoutPanel();
             catPanel.FlowDirection = FlowDirection.TopDown;
             catPanel.WrapContents = false;
@@ -562,7 +520,6 @@ namespace Movie_Management_System
             slideTimer.Start();
         }
 
-        // يبني أزرار التصنيفات داخل القائمة بعد تحميل البيانات
         private void BuildCategoryButtons()
         {
             catPanel.Controls.Clear();
@@ -588,9 +545,6 @@ namespace Movie_Management_System
             }
         }
 
-        
-        //  تحميل الأقسام
-        
         private void LoadMovies()
         {
             allSections.Clear();
@@ -649,78 +603,6 @@ namespace Movie_Management_System
             Render(one, null);
         }
 
-        
-        //  بيانات الأفلام
-        //  لإضافة صورة: حط الملف في مجلد Posters واكتب اسمه مع الامتداد
-        //  (jpg / jpeg / png / bmp / gif). لو كتبت الاسم بدون امتداد
-        //  البرنامج يدور عليه تلقائياً.
-        //  لإضافة مقدمة الفيلم: حط رابط اليوتيوب بآخر السطر بعد اسم الصورة.
-        
-        private static Movie CreateMovie(string title, string year, string story, string cast, string poster, string trailer = "")
-        {
-            return new Movie
-            {
-                Title = title,
-                Year = year,
-                Story = story,
-                Cast = cast,
-                Poster = poster,
-                TrailerUrl = trailer
-            };
-        }
-
-        private List<Movie> GetActionMovies()
-        {
-            return new List<Movie>
-            {
-                // <<< معدّل: شلت الرابط من Mad Max (كان غلط) ونقلته لـ Mission
-                CreateMovie("Mad Max: Fury Road", "2015", "A chase across the desert to escape a tyrant.", "Tom Hardy, Charlize Theron", "madmax.jpg","https://youtu.be/hEJnMQG9ev8?si=4FYXSE1f5m3RoxYT"),
-                CreateMovie("John Wick", "2014", "A retired hitman returns for revenge.", "Keanu Reeves", "johnwick.jpg", "https://youtu.be/C0BMx-qxsP4?si=2uth-OpOskqCL3sY"),
-                CreateMovie("Mission: Impossible - Fallout", " 2018", "Ethan Hunt and his team race against time after a mission goes wrong.", "Tom Cruise, Henry Cavill", "mission.jpg", "https://youtu.be/wb49-oV0F78?si=JKUn-W2z05pjU9GM"),
-                CreateMovie("The Dark Knight", "2008", "Batman faces the Joker in Gotham City.", "Christian Bale, Heath Ledger", "darkknight.jpg","https://youtu.be/EXeTwQWrcwY?si=lGbc_KwnDakazdRP"),
-                CreateMovie("Gladiator", "2000", "A betrayed general becomes a gladiator.", "Russell Crowe, Joaquin Phoenix", "gladiator.jpg", "https://youtu.be/P5ieIbInFpg?si=FBUTfZCWRECW6p74")
-            };
-        }
-
-        private List<Movie> GetComedyMovies()
-        {
-            return new List<Movie>
-            {
-                CreateMovie("Home Alone", "1990", "An eight-year-old troublemaker must protect his house from a pair of burglars.", "Macaulay Culkin, Joe Pesci", "HomeAlone.jpg","https://youtu.be/jEDaVHmw7r4?si=HPwzh2fOEW3kJ6mk"),
-                CreateMovie("Night at the Museum", "2006", "A night watchman at a museum discovers that an ancient curse brings the exhibits to life.", "Ben Stiller, Robin Williams", "NightattheMuseum.jpg","https://youtu.be/Ltba1_-tRT4?si=L_IlqeFE0jwmkM5p"),
-                CreateMovie("Paddington 2", "2017", "Paddington tries to get a gift for his aunt’s birthday, but things go hilariously wrong.", "Ben Whishaw, Hugh Grant", "Paddington.jpg","https://youtu.be/sw7RElt-SvE?si=7cCFv5FQOcsT7hrn"),
-                CreateMovie("Free Guy", "2021", "A bank teller discovers that he is actually a background player in an open-world video game.", "Ryan Reynolds, Jodie Comer", "FreeGuy.jpg","https://youtu.be/X2m-08cOAbc?si=QJUvl-aWhPatgdjM"),
-                CreateMovie("Toy Story", "1995", "A cowboy doll is profoundly threatened and jealous when a new spaceman action figure supplants him.", "Tom Hanks, Tim Allen", "ToyStory.jpg","https://youtu.be/h9hsA-LjQtk?si=nIxoM3akTqzU3cAY")
-            };
-        }
-
-        private List<Movie> GetDramaMovies()
-        {
-            return new List<Movie>
-            {
-                CreateMovie("The Pursuit of Happyness", "2006", "A struggling salesman takes custody of his son as he’s poised to begin a life-changing professional career.", "Will Smith, Jaden Smith", "ThePursuitofHappyness.jpg","https://youtu.be/DMOBlEcRuw8?si=m6aW7BfGYGrZTCbO"),
-                CreateMovie("The Green Mile", "1999", "The lives of guards on Death Row are affected by one of their charges: a black man accused of child murder and rape, yet who has a mysterious gift.", "Tom Hanks, Michael Clarke Duncan", "TheGreenMile.jpg","https://youtu.be/Ki4haFrqSrw?si=cVbQtkhWO1VL1mYr"),
-                CreateMovie("Wonder", "2017", "Based on the New York Times bestseller, this movie tells the incredibly inspiring and heartwarming story of August Pullman.", "Julia Roberts, Jacob Tremblay", "Wonder.jpg","https://youtu.be/ngiK1gQKgK8?si=dP43g5mIjPvDge0b"),
-                CreateMovie("Dead Poets Society", "1989", "An English teacher inspires his students to look at poetry with a different perspective of authentic knowledge and extrasolar life.", "Robin Williams, Robert Sean\r\nLeonard", "DeadPoetsSociety.jpg","https://youtu.be/s_jsDreXFZU?si=K430mwNz0YYY-eEe"),
-                CreateMovie("Good Will Hunting", "1997", "Will Hunting, a janitor at M.I.T., has a gift for mathematics, but needs help from a psychologist to find direction in his life.", "Robin Williams, Matt Damon", "GoodWillHunting.jpg","https://youtu.be/ReIJ1lbL-Q8?si=yssBNVm-3woyYzcA")
-            };
-        }
-
-        private List<Movie> GetFamilyMovies()
-        {
-            return new List<Movie>
-            {
-                CreateMovie("Inside Out", "2015", "After young Riley is uprooted from her Midwest life and moved to San Francisco, her emotions conflict on how best to navigate a new city, house, and school.", "Amy Poehler, Bill Hader", "InsideOut.jpg","https://youtu.be/yRUAzGQ3nSY?si=07fPEPOVfpQfhdyy"),
-                CreateMovie("Finding Nemo", "2003", "After his son is captured in the Great Barrier Reef and taken to Sydney, a timid clownfish sets out on a journey to bring him home.", "Albert Brooks, Ellen DeGeneres", "FindingNemo.jpg","https://youtu.be/9oQ628Seb9w?si=ClgJ73fmrhsRQC42"),
-                CreateMovie("Ratatouille", "2007", "A rat who can cook makes an unusual alliance with a young kitchen worker at a famous restaurant in Paris.", "Patton Oswalt, lan Holm", "Ratatouille.jpg","https://youtu.be/NgsQ8mVkN8w?si=ZWDilDF5mpPNab45"),
-                CreateMovie("Zootopia", "2016", "In a city of anthropomorphic animals, a rookie bunny cop and a cynical con artist fox must work together to uncover a conspiracy.", "Ginnifer Goodwin, Jason Bateman", "Zootopia.jpg","https://youtu.be/Y0c3nKWhlIA?si=sQlpRccOrEhFrXBF"),
-                CreateMovie("Moana", "2016", "In Ancient Polynesia, a young woman sets out on a daring mission to save her people with the help of a demigod.", "Auli'i Cravalho, Dwayne Johnson", "Moana.jpg","https://youtu.be/LKFuXETZUsI?si=_i6Gz2OyheAeLOie")
-            };
-        }
-
-        
-        //  العرض: كل تصنيف عنوان + شبكة بطاقات بالسنتر
-        
         private void Render(List<KeyValuePair<string, List<Movie>>> sections, string emptyText)
         {
             scrollHost.SuspendLayout();
@@ -734,14 +616,12 @@ namespace Movie_Management_System
                 if (sec.Value == null || sec.Value.Count == 0) continue;
                 totalMovies += sec.Value.Count;
 
-                // خط الأكسنت الجانبي
                 Panel bar = new Panel();
                 bar.BackColor = Accent;
                 bar.Size = new Size(5, 34);
                 bar.Location = new Point(0, y);
                 content.Controls.Add(bar);
 
-                // اسم التصنيف
                 Label lbl = new Label();
                 lbl.Text = sec.Key;
                 lbl.AutoSize = true;
@@ -751,7 +631,6 @@ namespace Movie_Management_System
                 lbl.Location = new Point(16, y - 4);
                 content.Controls.Add(lbl);
 
-                // عدد الأفلام
                 Label cnt = new Label();
                 cnt.Text = sec.Value.Count + (sec.Value.Count == 1 ? " movie" : " movies");
                 cnt.AutoSize = true;
@@ -762,7 +641,6 @@ namespace Movie_Management_System
                 cnt.Location = new Point(lbl.Right + 14, y + 10);
                 content.Controls.Add(cnt);
 
-                // خط فاصل رفيع
                 Panel line = new Panel();
                 line.BackColor = Color.FromArgb(25, 55, 100);
                 line.Size = new Size(content.Width, 1);
@@ -785,7 +663,7 @@ namespace Movie_Management_System
                     x += CardW + Gap;
                     col++;
                 }
-                y += CardH + 40;   // مسافة بين التصنيفات
+                y += CardH + 40;
             }
 
             if (totalMovies == 0)
@@ -801,7 +679,6 @@ namespace Movie_Management_System
                 y = 160;
             }
 
-            // <<< معدّل: الفوتر يحسب ارتفاع الهيرو (hero.Height) وينزل تحت الأفلام بمسافة 60
             content.Height = y;
             scrollHost.AutoScrollPosition = new Point(0, 0);
             panelFooter.Top = hero.Height + y + 60;
@@ -830,9 +707,6 @@ namespace Movie_Management_System
             }
         }
 
-        
-        //  بطاقة الفيلم (صورة + اسم + Hover)
-        
         private Panel MakeCard(Movie m, int x, int y)
         {
             Panel card = new Panel();
@@ -848,7 +722,7 @@ namespace Movie_Management_System
             pic.SizeMode = PictureBoxSizeMode.StretchImage;
             pic.BackColor = BgCard;
             pic.Cursor = Cursors.Hand;
-            pic.Tag = m;                       // نخزن بيانات الفيلم داخل الصورة
+            pic.Tag = m;
             pic.Image = LoadPoster(m);
 
             Label name = new Label();
@@ -863,7 +737,6 @@ namespace Movie_Management_System
             name.Cursor = Cursors.Hand;
             name.Tag = m;
 
-            // تأثير Hover
             EventHandler enter = (s, e) =>
             {
                 card.BackColor = Accent;
@@ -889,7 +762,6 @@ namespace Movie_Management_System
             return card;
         }
 
-        // يحمّل الصورة من مجلد Posters (بدون ما يقفل الملف)، ولو مو موجودة يسوي صورة بديلة
         private Image LoadPoster(Movie m)
         {
             string path = FindPosterFile(m.Poster);
@@ -900,12 +772,11 @@ namespace Movie_Management_System
                     using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
                     using (Image img = Image.FromStream(fs))
                     {
-                        return new Bitmap(img);   // نسخة مستقلة عن الملف
+                        return new Bitmap(img);
                     }
                 }
                 catch
                 {
-                    // ملف تالف: نكمل ونرجع الصورة البديلة
                 }
             }
             return MakePlaceholder();
@@ -918,7 +789,6 @@ namespace Movie_Management_System
             string full = Path.Combine(PostersFolder, poster);
             if (File.Exists(full)) return full;
 
-            // لو الاسم بدون امتداد نجرب الامتدادات المعروفة
             if (string.IsNullOrEmpty(Path.GetExtension(poster)))
             {
                 string[] exts = { ".jpg", ".jpeg", ".png", ".bmp", ".gif" };
@@ -931,7 +801,6 @@ namespace Movie_Management_System
             return null;
         }
 
-        // صورة بديلة (أيقونة فقط، الاسم يظهر تحت البطاقة)
         private Image MakePlaceholder()
         {
             Bitmap bmp = new Bitmap(PosterW, PosterH);
@@ -957,9 +826,6 @@ namespace Movie_Management_System
             return bmp;
         }
 
-        
-        //  الأحداث
-        
         private void Poster_Click(object sender, EventArgs e)
         {
             Control c = (Control)sender;
@@ -1008,15 +874,11 @@ namespace Movie_Management_System
             Render(one, "Your watchlist is empty.");
         }
 
-        // زر All Movies (مخفي من الهيدر لكن الدالة مربوطة بالـ Designer)
         private void button1_Click(object sender, EventArgs e)
         {
             ShowAll();
         }
 
-        
-        //  <<< معدّل: الفوتر الجديد (أعمدة بالسنتر بنفس عرض الأفلام)
-        
         private Label FooterLabel(string text, float size, Color color, bool bold, bool link)
         {
             Label l = new Label();
@@ -1042,7 +904,7 @@ namespace Movie_Management_System
             panelFooter.Paint += (s, e) =>
             {
                 using (Pen p = new Pen(Accent, 2))
-                    e.Graphics.DrawLine(p, 0, 0, panelFooter.Width, 0);   // خط علوي
+                    e.Graphics.DrawLine(p, 0, 0, panelFooter.Width, 0);
             };
 
             Color gray = Color.FromArgb(140, 160, 190);
@@ -1074,10 +936,9 @@ namespace Movie_Management_System
 
             panelFooter.Left = 0;
             scrollHost.Controls.Add(panelFooter);
-            panelFooter.BringToFront();      // أهم سطر: يطلع فوق الأفلام مو خلفها
+            panelFooter.BringToFront();
         }
 
-        // يوزع عناصر الفوتر بالنص بنفس عرض الأفلام
         private void LayoutFooter()
         {
             if (panelFooter == null || lblCopy == null) return;
@@ -1120,7 +981,6 @@ namespace Movie_Management_System
             MessageBox.Show("Coming soon.", "Privacy Policy");
         }
 
-        // فاضيين بس مربوطين في Form1.Designer.cs فلازم يبقون
         private void flowAction_Paint(object sender, PaintEventArgs e)
         {
         }
@@ -1131,7 +991,6 @@ namespace Movie_Management_System
 
         private void panelBody_Paint(object sender, PaintEventArgs e)
         {
-
         }
     }
 }
