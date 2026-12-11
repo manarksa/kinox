@@ -77,6 +77,11 @@ namespace Movie_Management_System
             public static int UserId;
             public static string UserName = "";
         }
+
+        private void Login_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }
     

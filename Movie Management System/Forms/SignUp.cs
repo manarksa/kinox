@@ -60,6 +60,11 @@ namespace Movie_Management_System
             MessageBox.Show("Account created successfully");
             this.Close();
         }
+
+        private void SignUp_Load(object sender, EventArgs e)
+        {
+
+        }
     }
     }
 
