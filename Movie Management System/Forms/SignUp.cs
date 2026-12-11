@@ -1,13 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Data.SqlClient;
+using System.Windows.Forms;
 
 namespace Movie_Management_System
 {
@@ -16,17 +9,16 @@ namespace Movie_Management_System
         public SignUp()
         {
             InitializeComponent();
+            this.WindowState = FormWindowState.Maximized;
         }
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             this.Close();
-            
         }
 
         private void btnSignUp_Click(object sender, EventArgs e)
         {
-           
             if (textFullName.Text == "" || textEmail.Text == "" || textPassword.Text == "")
             {
                 MessageBox.Show("Please fill in all fields");
@@ -39,7 +31,7 @@ namespace Movie_Management_System
             }
 
             string conStr = Db.ConStr;
-                using (SqlConnection con = new SqlConnection(conStr))
+            using (SqlConnection con = new SqlConnection(conStr))
             {
                 con.Open();
                 SqlCommand check = new SqlCommand("SELECT COUNT(*) FROM Users WHERE Email=@e", con);
@@ -63,8 +55,6 @@ namespace Movie_Management_System
 
         private void SignUp_Load(object sender, EventArgs e)
         {
-
         }
     }
-    }
-
+}

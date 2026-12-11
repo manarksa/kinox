@@ -1,17 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
-using System.Linq;
-using System.Runtime.Remoting.Contexts;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using static System.Collections.Specialized.BitVector32;
 using System.Security.Cryptography;
 using System.Text;
+using System.Windows.Forms;
 
 namespace Movie_Management_System
 {
@@ -20,11 +11,11 @@ namespace Movie_Management_System
         public Login()
         {
             InitializeComponent();
+            this.WindowState = FormWindowState.Maximized;
         }
 
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
-
         }
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -37,7 +28,6 @@ namespace Movie_Management_System
 
         private void button1_Click(object sender, EventArgs e)
         {
-
             string conStr = Db.ConStr;
             using (SqlConnection con = new SqlConnection(conStr))
             {
@@ -64,6 +54,7 @@ namespace Movie_Management_System
                 }
             }
         }
+
         public static string Hash(string text)
         {
             using (SHA256 sha = SHA256.Create())
@@ -72,7 +63,8 @@ namespace Movie_Management_System
                 return BitConverter.ToString(b).Replace("-", "");
             }
         }
-                public static class Session
+
+        public static class Session
         {
             public static int UserId;
             public static string UserName = "";
@@ -80,9 +72,6 @@ namespace Movie_Management_System
 
         private void Login_Load(object sender, EventArgs e)
         {
-
         }
     }
 }
-    
-
