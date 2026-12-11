@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Collections.Specialized.BitVector32;
 using System.Security.Cryptography;
-using System.Text;
+
 
 namespace Movie_Management_System
 {

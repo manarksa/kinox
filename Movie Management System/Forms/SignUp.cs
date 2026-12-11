@@ -21,14 +21,14 @@ namespace Movie_Management_System
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             this.Close();
-            
+
         }
 
         private void btnSignUp_Click(object sender, EventArgs e)
         {
-           
+
             if (textFullName.Text == "" || textEmail.Text == "" || textPassword.Text == "")
-            {
+            {
                 MessageBox.Show("Please fill in all fields");
                 return;
             }
@@ -39,7 +39,7 @@ namespace Movie_Management_System
             }
 
             string conStr = Db.ConStr;
-                using (SqlConnection con = new SqlConnection(conStr))
+            using (SqlConnection con = new SqlConnection(conStr))
             {
                 con.Open();
                 SqlCommand check = new SqlCommand("SELECT COUNT(*) FROM Users WHERE Email=@e", con);
@@ -50,16 +50,20 @@ namespace Movie_Management_System
                     return;
                 }
                 SqlCommand cmd = new SqlCommand(
-                    "INSERT INTO Users (Name, Email, Password) VALUES (@n, @e, @p)", con);
+                  "INSERT INTO Users (Name, Email, Password) VALUES (@n, @e, @p)", con);
                 cmd.Parameters.AddWithValue("@n", textFullName.Text);
                 cmd.Parameters.AddWithValue("@e", textEmail.Text);
-                cmd.Parameters.AddWithValue("@p", Login.Hash(textPassword.Text));
+                cmd.Parameters.AddWithValue("@p", textPassword.Text);
                 cmd.ExecuteNonQuery();
             }
 
             MessageBox.Show("Account created successfully");
             this.Close();
         }
-    }
-    }
 
+        private void SignUp_Load(object sender, EventArgs e)
+        {
+
+        }
+    }
+}
